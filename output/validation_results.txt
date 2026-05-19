@@ -1,0 +1,128 @@
+VALIDATION RESULTS
+================================================================================
+Generated  : 2026-05-19 16:10:09
+Dataset    : 10 total rows
+
+PASS : 2 row(s) passed all checks  (20.0%)
+FAIL : 8 row(s) had at least one failure  (80.0%)
+
+Total issues detected : 14
+  [CRITICAL] 8 issue(s)
+  [HIGH] 4 issue(s)
+  [MEDIUM] 2 issue(s)
+
+================================================================================
+FAILURES BY COLUMN
+--------------------------------------------------------------------------------
+
+account_status  (2 affected row(s)):
+--------------------------------------------------------------------------------
+  customer_id=4  [CRITICAL] [MISSING_VALUE]
+    → Required field 'account_status' is NULL or empty.
+  customer_id=2  [HIGH] [INVALID_VALUE]  value: '2024-01-11'
+    → account_status contains values outside allowed set: ['active', 'inactive', 'suspended'].
+
+address  (2 affected row(s)):
+--------------------------------------------------------------------------------
+  customer_id=9  [CRITICAL] [MISSING_VALUE]
+    → Required field 'address' is NULL or empty.
+  customer_id=2  [HIGH] [INVALID_VALUE]  value: '95000'
+    → Address is shorter than minimum 10 characters — likely a column-shift artefact (numeric value in address field).
+
+created_date  (3 affected row(s)):
+--------------------------------------------------------------------------------
+  customer_id=2  [CRITICAL] [MISSING_VALUE]
+    → Required field 'created_date' is NULL or empty.
+  customer_id=10  [CRITICAL] [INVALID_VALUE]  value: 'invalid_date'
+    → 'created_date' contains values that cannot be parsed as any date.
+  customer_id=5  [HIGH] [INVALID_FORMAT]  value: '01/15/2024'
+    → 'created_date' uses a non-canonical date format. Expected: YYYY-MM-DD.
+
+date_of_birth  (2 affected row(s)):
+--------------------------------------------------------------------------------
+  customer_id=6  [CRITICAL] [INVALID_VALUE]  value: 'invalid_date'
+    → 'date_of_birth' contains values that cannot be parsed as any date.
+  customer_id=4  [HIGH] [INVALID_FORMAT]  value: '1975/05/10'
+    → 'date_of_birth' uses a non-canonical date format. Expected: YYYY-MM-DD.
+
+email  (1 affected row(s)):
+--------------------------------------------------------------------------------
+  customer_id=6  [MEDIUM] [INVALID_FORMAT]  value: 'PATRICIA.DAVIS@GMAIL.COM'
+    → Email address contains uppercase characters (should be lowercase).
+
+first_name  (1 affected row(s)):
+--------------------------------------------------------------------------------
+  customer_id=3  [CRITICAL] [MISSING_VALUE]
+    → Required field 'first_name' is NULL or empty.
+
+income  (1 affected row(s)):
+--------------------------------------------------------------------------------
+  customer_id=2  [CRITICAL] [TYPE_MISMATCH]  value: 'active'
+    → Income column contains non-numeric values (likely column-shift artefact).
+
+last_name  (1 affected row(s)):
+--------------------------------------------------------------------------------
+  customer_id=5  [CRITICAL] [MISSING_VALUE]
+    → Required field 'last_name' is NULL or empty.
+
+phone  (3 affected row(s)):
+--------------------------------------------------------------------------------
+  customer_id=3  [MEDIUM] [INVALID_FORMAT]  value: '(555) 234-5678'
+    → Phone number is not in canonical format NNN-NNN-NNNN. Multiple formats detected: (NNN) NNN-NNNN, NNN.NNN.NNNN, NNNNNNNNNN.
+  customer_id=8  [MEDIUM] [INVALID_FORMAT]  value: '555.789.0123'
+    → Phone number is not in canonical format NNN-NNN-NNNN. Multiple formats detected: (NNN) NNN-NNNN, NNN.NNN.NNNN, NNNNNNNNNN.
+  customer_id=9  [MEDIUM] [INVALID_FORMAT]  value: '5557890123'
+    → Phone number is not in canonical format NNN-NNN-NNNN. Multiple formats detected: (NNN) NNN-NNNN, NNN.NNN.NNNN, NNNNNNNNNN.
+
+================================================================================
+FAILURES BY ROW
+--------------------------------------------------------------------------------
+
+  customer_id=2  [CRITICAL]  4 issue(s)
+  Columns : account_status, address, created_date, income
+    • [CRITICAL] created_date: Required field 'created_date' is NULL or empty.
+    • [CRITICAL] income: Income column contains non-numeric values (likely column-shift artefact).
+    • [HIGH] account_status: account_status contains values outside allowed set: ['active', 'inactive', 'suspended'].
+    • [HIGH] address: Address is shorter than minimum 10 characters — likely a column-shift artefact (numeric value in address field).
+
+  customer_id=3  [CRITICAL]  2 issue(s)
+  Columns : first_name, phone
+    • [CRITICAL] first_name: Required field 'first_name' is NULL or empty.
+    • [MEDIUM] phone: Phone number is not in canonical format NNN-NNN-NNNN. Multiple formats detected: (NNN) NNN-NNNN, NNN.NNN.NNNN, NNNNNNNNNN.
+
+  customer_id=4  [CRITICAL]  2 issue(s)
+  Columns : account_status, date_of_birth
+    • [CRITICAL] account_status: Required field 'account_status' is NULL or empty.
+    • [HIGH] date_of_birth: 'date_of_birth' uses a non-canonical date format. Expected: YYYY-MM-DD.
+
+  customer_id=5  [CRITICAL]  2 issue(s)
+  Columns : created_date, last_name
+    • [CRITICAL] last_name: Required field 'last_name' is NULL or empty.
+    • [HIGH] created_date: 'created_date' uses a non-canonical date format. Expected: YYYY-MM-DD.
+
+  customer_id=6  [CRITICAL]  2 issue(s)
+  Columns : date_of_birth, email
+    • [CRITICAL] date_of_birth: 'date_of_birth' contains values that cannot be parsed as any date.
+    • [MEDIUM] email: Email address contains uppercase characters (should be lowercase).
+
+  customer_id=8  [MEDIUM]  1 issue(s)
+  Columns : phone
+    • [MEDIUM] phone: Phone number is not in canonical format NNN-NNN-NNNN. Multiple formats detected: (NNN) NNN-NNNN, NNN.NNN.NNNN, NNNNNNNNNN.
+
+  customer_id=9  [CRITICAL]  2 issue(s)
+  Columns : address, phone
+    • [CRITICAL] address: Required field 'address' is NULL or empty.
+    • [MEDIUM] phone: Phone number is not in canonical format NNN-NNN-NNNN. Multiple formats detected: (NNN) NNN-NNNN, NNN.NNN.NNNN, NNNNNNNNNN.
+
+  customer_id=10  [CRITICAL]  1 issue(s)
+  Columns : created_date
+    • [CRITICAL] created_date: 'created_date' contains values that cannot be parsed as any date.
+
+================================================================================
+FULLY CLEAN ROWS (passed every check)
+--------------------------------------------------------------------------------
+  customer_id(s): 1, 7
+
+================================================================================
+END OF VALIDATION RESULTS
+================================================================================

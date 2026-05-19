@@ -1,0 +1,230 @@
+DATA QUALITY PROFILE REPORT
+================================================================================
+Generated : 2026-05-19 16:10:09
+Dataset   : data/customers_raw.csv
+Records   : 10
+Columns   : 10
+
+================================================================================
+STRUCTURAL INTEGRITY
+================================================================================
+   WARNING: 1 data row(s) have an unexpected number of fields.
+   Expected: 10 fields per row.
+
+   Row   2: 9 fields found  (missing 1 field(s))
+
+   IMPACT: Pandas will pad short rows with NaN at the end, causing a right-shift
+     of all values after the missing field. This silently corrupts address,
+     income, account_status, and created_date for the affected row(s).
+
+================================================================================
+COMPLETENESS
+================================================================================
+   ✓ customer_id          100.0%  (10/10)  
+   ✗ first_name            90.0%  (9/10)  (1 missing)
+   ✗ last_name             90.0%  (9/10)  (1 missing)
+   ✓ email                100.0%  (10/10)  
+   ✓ phone                100.0%  (10/10)  
+   ✓ date_of_birth        100.0%  (10/10)  
+   ✗ address               90.0%  (9/10)  (1 missing)
+   ✗ income                90.0%  (9/10)  (1 missing)
+   ✗ account_status        90.0%  (9/10)  (1 missing)
+   ✗ created_date          90.0%  (9/10)  (1 missing)
+
+================================================================================
+DATA TYPES
+================================================================================
+   COLUMN                 DETECTED TYPE                       EXPECTED     MATCH
+   ---------------------- ----------------------------------- ------------ -----
+   customer_id            INTEGER                             INTEGER      ✓
+   first_name             STRING                              STRING       ✓
+   last_name              STRING                              STRING       ✓
+   email                  STRING                              STRING       ✓
+   phone                  STRING                              STRING       ✓
+   date_of_birth          STRING (should be DATE)             DATE         ✗
+   address                STRING                              STRING       ✓
+   income                 STRING (expected FLOAT — mixed types) FLOAT        ✗
+   account_status         STRING                              STRING       ✓
+   created_date           STRING (should be DATE)             DATE         ✗
+
+   NOTE: Date columns are stored as strings in CSV; 'STRING (should be DATE)' is expected — columns must be cast with pd.to_datetime() at ingestion time.
+
+================================================================================
+FORMAT VARIATIONS
+================================================================================
+
+  phone
+--------------------------------------------------------------------------------
+   (NNN) NNN-NNNN                                 1 row(s)  (10.0%)
+   NNN-NNN-NNNN                                   7 row(s)  (70.0%)
+   NNN.NNN.NNNN                                   1 row(s)  (10.0%)
+   NNNNNNNNNN (no separator)                      1 row(s)  (10.0%)
+
+  date_of_birth
+--------------------------------------------------------------------------------
+   INVALID/UNKNOWN ('invalid_date')               1 row(s)  (10.0%) ← NEEDS REMEDIATION
+   YYYY-MM-DD                                     8 row(s)  (80.0%) ← CANONICAL
+   YYYY/MM/DD                                     1 row(s)  (10.0%)
+
+  created_date
+--------------------------------------------------------------------------------
+   INVALID/UNKNOWN ('invalid_date')               1 row(s)  (10.0%) ← NEEDS REMEDIATION
+   MM/DD/YYYY                                     1 row(s)  (10.0%)
+   YYYY-MM-DD                                     7 row(s)  (70.0%) ← CANONICAL
+
+================================================================================
+UNIQUENESS
+================================================================================
+   ✓ customer_id: 10 distinct value(s) / 10 non-null row(s) — UNIQUE
+
+================================================================================
+QUALITY ISSUES
+================================================================================
+
+ 1. [CRITICAL] [MISSING_VALUE] — FIRST_NAME
+    Description : Required field 'first_name' is NULL or empty.
+    Affected    : 1 row(s) — customer_id(s): 3
+    Impact: 1 record(s) (10.0%) missing 'first_name' — blocks identity
+      resolution and downstream joins.
+
+ 2. [CRITICAL] [MISSING_VALUE] — LAST_NAME
+    Description : Required field 'last_name' is NULL or empty.
+    Affected    : 1 row(s) — customer_id(s): 5
+    Impact: 1 record(s) (10.0%) missing 'last_name' — blocks identity resolution
+      and downstream joins.
+
+ 3. [CRITICAL] [MISSING_VALUE] — ADDRESS
+    Description : Required field 'address' is NULL or empty.
+    Affected    : 1 row(s) — customer_id(s): 9
+    Impact: 1 record(s) (10.0%) missing 'address' — blocks identity resolution
+      and downstream joins.
+
+ 4. [CRITICAL] [MISSING_VALUE] — ACCOUNT_STATUS
+    Description : Required field 'account_status' is NULL or empty.
+    Affected    : 1 row(s) — customer_id(s): 4
+    Impact: 1 record(s) (10.0%) missing 'account_status' — blocks identity
+      resolution and downstream joins.
+
+ 5. [CRITICAL] [MISSING_VALUE] — CREATED_DATE
+    Description : Required field 'created_date' is NULL or empty.
+    Affected    : 1 row(s) — customer_id(s): 2
+    Impact: 1 record(s) (10.0%) missing 'created_date' — blocks identity
+      resolution and downstream joins.
+
+ 6. [CRITICAL] [INVALID_VALUE] — DATE_OF_BIRTH
+    Description : 'date_of_birth' contains values that cannot be parsed as any date.
+    Affected    : 1 row(s) — customer_id(s): 6
+    Examples    : 'invalid_date'
+    Impact: 1 record(s) have corrupt date values in 'date_of_birth' — blocks
+      temporal filtering and age calculation.
+
+ 7. [CRITICAL] [INVALID_VALUE] — CREATED_DATE
+    Description : 'created_date' contains values that cannot be parsed as any date.
+    Affected    : 1 row(s) — customer_id(s): 10
+    Examples    : 'invalid_date'
+    Impact: 1 record(s) have corrupt date values in 'created_date' — blocks
+      temporal filtering and age calculation.
+
+ 8. [CRITICAL] [TYPE_MISMATCH] — INCOME
+    Description : Income column contains non-numeric values (likely column-shift artefact).
+    Affected    : 1 row(s) — customer_id(s): 2
+    Examples    : 'active'
+    Impact: 1 record(s) will raise errors in any numeric operation on income.
+      Root cause: possible missing field in a prior column causing column shift.
+
+ 9. [HIGH] [INVALID_FORMAT] — DATE_OF_BIRTH
+    Description : 'date_of_birth' uses a non-canonical date format. Expected: YYYY-MM-DD.
+    Affected    : 1 row(s) — customer_id(s): 4
+    Examples    : '1975/05/10'
+    Impact: 1 record(s) in 'date_of_birth' will cause parse errors if
+      strptime('%Y-%m-%d', ...) is applied directly.
+
+10. [HIGH] [INVALID_FORMAT] — CREATED_DATE
+    Description : 'created_date' uses a non-canonical date format. Expected: YYYY-MM-DD.
+    Affected    : 1 row(s) — customer_id(s): 5
+    Examples    : '01/15/2024'
+    Impact: 1 record(s) in 'created_date' will cause parse errors if
+      strptime('%Y-%m-%d', ...) is applied directly.
+
+11. [HIGH] [INVALID_VALUE] — ACCOUNT_STATUS
+    Description : account_status contains values outside allowed set: ['active', 'inactive', 'suspended'].
+    Affected    : 1 row(s) — customer_id(s): 2
+    Examples    : '2024-01-11'
+    Impact: 1 record(s) have unrecognised account_status values — status-based
+      filtering will exclude or misroute these records.
+
+12. [HIGH] [INVALID_VALUE] — ADDRESS
+    Description : Address is shorter than minimum 10 characters — likely a column-shift artefact (numeric value in address field).
+    Affected    : 1 row(s) — customer_id(s): 2
+    Examples    : '95000'
+    Impact: 1 record(s) have implausibly short addresses. Investigate for
+      upstream column-shift.
+
+13. [MEDIUM] [INVALID_FORMAT] — EMAIL
+    Description : Email address contains uppercase characters (should be lowercase).
+    Affected    : 1 row(s) — customer_id(s): 6
+    Examples    : 'PATRICIA.DAVIS@GMAIL.COM'
+    Impact: 1 record(s) have mixed-case emails — case-sensitive lookups will
+      fail.
+
+14. [MEDIUM] [INVALID_FORMAT] — PHONE
+    Description : Phone number is not in canonical format NNN-NNN-NNNN. Multiple formats detected: (NNN) NNN-NNNN, NNN.NNN.NNNN, NNNNNNNNNN.
+    Affected    : 3 row(s) — customer_id(s): 3, 8, 9
+    Examples    : '(555) 234-5678', '555.789.0123', '5557890123'
+    Impact: 3 record(s) have non-standard phone formats — normalisation required
+      before lookup or de-duplication.
+
+================================================================================
+SEVERITY SUMMARY
+================================================================================
+   Total issues found: 14
+
+   ✗ CRITICAL  (blocks processing)  :  8 issue(s)
+   ✗ HIGH      (data incorrect)      :  4 issue(s)
+   ~ MEDIUM    (needs cleaning)      :  2 issue(s)
+
+   Records with at least 1 CRITICAL issue : 7/10 (70.0%)
+   Records with at least 1 HIGH issue     : 3/10 (30.0%)
+   Records with at least 1 MEDIUM issue   : 4/10 (40.0%)
+   Fully clean records (no issues)        : 2/10
+
+================================================================================
+PII INVENTORY
+================================================================================
+   COLUMN                 PII CATEGORY           DESCRIPTION
+   ---------------------- ---------------------- ------------------------------
+   customer_id            QUASI_IDENTIFIER       Quasi-identifier — uniquely links records across tables.
+   first_name             DIRECT_IDENTIFIER      Direct identifier — personal name.
+   last_name              DIRECT_IDENTIFIER      Direct identifier — personal name.
+   email                  DIRECT_IDENTIFIER      Direct identifier — unique contact address.
+   phone                  DIRECT_IDENTIFIER      Direct identifier — unique contact number.
+   date_of_birth          QUASI_IDENTIFIER       Quasi-identifier — used for age verification and re-identification.
+   address                DIRECT_IDENTIFIER      Direct identifier — precise physical location.
+   income                 SENSITIVE              Sensitive financial attribute.
+   account_status         NOT_PII                Operational flag — not PII.
+   created_date           NOT_PII                System timestamp — not PII.
+
+  Handling Recommendations
+--------------------------------------------------------------------------------
+
+   [QUASI_IDENTIFIER]
+   Apply k-anonymity (k≥5) before analytical exports. Avoid publishing
+     combinations that re-identify individuals.
+
+   [DIRECT_IDENTIFIER]
+   Mask / pseudonymise before non-production use. Encrypt at rest and in
+     transit. Restrict access via RBAC.
+
+   [SENSITIVE]
+   Restrict to authorised personnel. Redact or generalise in aggregated reports.
+
+  Unexpected PII Patterns in Data
+--------------------------------------------------------------------------------
+
+   Column 'account_status' — pattern: DATE_IN_TEXT
+   Rows   : customer_id(s) 2
+   Samples: '2024-01-11'
+
+================================================================================
+END OF REPORT
+================================================================================

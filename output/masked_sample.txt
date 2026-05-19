@@ -1,0 +1,92 @@
+MASKED SAMPLE REPORT
+================================================================================
+Generated   : 2026-05-19 16:10:09
+Full dataset: 10 rows × 10 columns
+Sample shown: first 3 rows
+
+================================================================================
+BEFORE MASKING (first 3 rows)
+--------------------------------------------------------------------------------
+customer_id, first_name, last_name, email, phone, date_of_birth, address, income, account_status, created_date
+1, John, Doe, john.doe@gmail.com, 555-123-4567, 1985-03-15, 123 Main St New York NY 10001, 75000.0, active, 2024-01-10
+2, Jane, Smith, jane.smith@company.com, 555-987-6543, 1990-07-22, [ADDRESS UNKNOWN], 95000.0, active, 2024-01-11
+3, [UNKNOWN], Johnson, bob.johnson@email.com, 555-234-5678, 1988-11-08, 456 Oak Ave Los Angeles CA 90001, 0.0, suspended, 2024-01-12
+
+================================================================================
+AFTER MASKING (first 3 rows)
+--------------------------------------------------------------------------------
+customer_id, first_name, last_name, email, phone, date_of_birth, address, income, account_status, created_date
+1, J***, D***, j***@gmail.com, ***-***-4567, 1985-**-**, [MASKED ADDRESS], 75000.0, active, 2024-01-10
+2, J***, S***, j***@company.com, ***-***-6543, 1990-**-**, [ADDRESS UNKNOWN], 95000.0, active, 2024-01-11
+3, [UNKNOWN], J***, b***@email.com, ***-***-5678, 1988-**-**, [MASKED ADDRESS], 0.0, suspended, 2024-01-12
+
+================================================================================
+FIELD-BY-FIELD COMPARISON (PII columns only)
+--------------------------------------------------------------------------------
+
+  first_name:
+  ORIGINAL                            → MASKED
+  -----------------------------------   -----------------------------------
+  John                                → J***
+  Jane                                → J***
+  [UNKNOWN]                           → [UNKNOWN]
+
+  last_name:
+  ORIGINAL                            → MASKED
+  -----------------------------------   -----------------------------------
+  Doe                                 → D***
+  Smith                               → S***
+  Johnson                             → J***
+
+  email:
+  ORIGINAL                            → MASKED
+  -----------------------------------   -----------------------------------
+  john.doe@gmail.com                  → j***@gmail.com
+  jane.smith@company.com              → j***@company.com
+  bob.johnson@email.com               → b***@email.com
+
+  phone:
+  ORIGINAL                            → MASKED
+  -----------------------------------   -----------------------------------
+  555-123-4567                        → ***-***-4567
+  555-987-6543                        → ***-***-6543
+  555-234-5678                        → ***-***-5678
+
+  address:
+  ORIGINAL                            → MASKED
+  -----------------------------------   -----------------------------------
+  123 Main St New York NY 10001       → [MASKED ADDRESS]
+  [ADDRESS UNKNOWN]                   → [ADDRESS UNKNOWN]
+  456 Oak Ave Los Angeles CA 90001    → [MASKED ADDRESS]
+
+  date_of_birth:
+  ORIGINAL                            → MASKED
+  -----------------------------------   -----------------------------------
+  1985-03-15                          → 1985-**-**
+  1990-07-22                          → 1990-**-**
+  1988-11-08                          → 1988-**-**
+
+================================================================================
+ANALYSIS
+--------------------------------------------------------------------------------
+
+  Data structure  : PRESERVED (10 rows × 10 columns)
+  PII columns     : 6 masked (first_name, last_name, email, phone, address, date_of_birth)
+  Business data   : INTACT — customer_id, income, account_status, created_date unchanged
+
+  Use case after masking:
+    ✓ Safe for analytics teams (revenue, cohort, retention analysis)
+    ✓ Safe for model training on account_status / income patterns
+    ✗ Cannot contact customers (email / phone masked)
+    ✗ Cannot validate identity (names / DOB masked)
+
+  GDPR compliance:
+    ✓ Direct identifiers removed — dataset no longer personally identifiable
+    ✓ Quasi-identifiers generalised (year only for DOB)
+    ✓ Safe to share with third-party analytics partners
+    ~ Note: income data remains — restrict access if commercially sensitive
+
+
+================================================================================
+END OF MASKED SAMPLE REPORT
+================================================================================

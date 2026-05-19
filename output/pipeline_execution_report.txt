@@ -1,0 +1,97 @@
+PIPELINE EXECUTION REPORT
+================================================================================
+Started   : 2026-05-19 16:10:08
+Completed : 2026-05-19 16:10:09
+Input     : data/customers_raw.csv
+
+
+~ Stage 1: LOAD  [WARN]  (0.00s)
+--------------------------------------------------------------------------------
+  Loaded 'data/customers_raw.csv'
+  WARN: Row 2 has 9 fields (expected 10) — column-shift detected.
+
+✓ Stage 2: PROFILE & QUALITY REPORT  [OK]  (0.00s)
+--------------------------------------------------------------------------------
+  Profiled 10 rows × 10 cols
+  Detected 14 quality issues across 10 records
+  Written: output/data_quality_report.txt
+
+✓ Stage 3: PII DETECTION  [OK]  (0.01s)
+--------------------------------------------------------------------------------
+  customer_id            10/10 (100.0%)
+  first_name             9/10 (90.0%)
+  last_name              9/10 (90.0%)
+  email                  10/10 (100.0%)
+  phone                  10/10 (100.0%)
+  date_of_birth          9/10 (90.0%)
+  address                8/10 (80.0%)
+  income                 8/10 (80.0%)
+  Written: output/pii_detection_report.txt
+
+~ Stage 4: VALIDATE  [WARN]  (0.00s)
+--------------------------------------------------------------------------------
+  Pass: 2/10 rows
+  Fail: 8/10 rows with at least one issue
+  Written: output/validation_results.txt
+
+✓ Stage 5: CLEAN  [OK]  (0.03s)
+--------------------------------------------------------------------------------
+  16 transformations applied
+  Post-clean issues: 5 (was 10+)
+  Post-clean failing rows: 5/10
+  Written: output/cleaning_log.txt
+  Written: data/customers_cleaned.csv
+
+✓ Stage 6: MASK PII  [OK]  (0.01s)
+--------------------------------------------------------------------------------
+  Masked columns: first_name, last_name, email, phone, address, date_of_birth
+  Intact columns: customer_id, income, account_status, created_date
+  Written: output/masked_sample.txt
+  Written: data/customers_masked.csv
+
+================================================================================
+OUTPUT FILES
+--------------------------------------------------------------------------------
+  ✓ data_quality_report.txt             Part 1 — data quality profile
+  ✓ pii_detection_report.txt            Part 2 — PII detection analysis
+  ✓ validation_results.txt              Part 3 — validation failures
+  ✓ cleaning_log.txt                    Part 4 — cleaning audit log
+  ✓ ../data/customers_cleaned.csv       Part 4 — cleaned dataset
+  ✓ masked_sample.txt                   Part 5 — before/after masking sample
+  ✓ ../data/customers_masked.csv        Part 5 — masked dataset
+  ✓ pipeline_execution_report.txt       Part 6 — this file
+
+================================================================================
+QUALITY SUMMARY
+--------------------------------------------------------------------------------
+  Input records                  : 10
+  Output records                 : 10
+  Records lost                   : 0 (no rows deleted)
+
+  Issues before cleaning         : 14
+  Issues after cleaning          : 5
+  Issues resolved                : 9
+
+  Failing rows before cleaning   : 8/10
+  Failing rows after cleaning    : 5/10
+
+  REMAINING ISSUES (require manual intervention):
+    [CRITICAL] date_of_birth: Required field 'date_of_birth' is NULL or empty. (customer_id=[6])
+    [CRITICAL] created_date: Required field 'created_date' is NULL or empty. (customer_id=[10])
+    [MEDIUM] first_name: 'first_name' contains non-alphabetic characters. (customer_id=[3])
+    [MEDIUM] last_name: 'last_name' contains non-alphabetic characters. (customer_id=[5])
+    [HIGH] account_status: account_status contains values outside allowed set: ['active', 'inactive', 'suspended']. (customer_id=[4])
+
+================================================================================
+PII & PRIVACY SUMMARY
+--------------------------------------------------------------------------------
+  PII detected in  : first_name, last_name, email, phone, address,
+                     date_of_birth (direct/quasi identifiers)
+                     income (sensitive attribute)
+  Masking applied  : names, email, phone, address, date_of_birth
+  Data retained    : customer_id, income, account_status, created_date
+  Post-mask risk   : LOW — dataset no longer uniquely identifies individuals
+
+================================================================================
+OVERALL STATUS: SUCCESS
+================================================================================

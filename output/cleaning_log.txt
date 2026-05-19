@@ -1,0 +1,155 @@
+DATA CLEANING LOG
+================================================================================
+Generated : 2026-05-19 16:10:09
+Input     : data/customers_raw.csv
+Records   : 10 (in) → 10 (out)
+
+================================================================================
+CLEANING STRATEGY DECISIONS
+================================================================================
+
+   Column shift (row with fewer fields than expected):
+     Action   : REPAIR — slide shifted values back to correct columns.
+     Rationale: Deleting the row discards 9 valid data points.
+     Risk     : Heuristic detection (numeric in address field) may
+                misfire if a legitimate address is purely numeric.
+
+   Invalid / unparseable dates:
+     Action   : SET NULL — replace with None, flag for manual review.
+     Rationale: A sentinel date (e.g. 1900-01-01) would silently
+                corrupt age calculations and temporal analytics.
+
+   Missing name fields (first_name / last_name):
+     Action   : FILL with '[UNKNOWN]'.
+     Rationale: Row is retained; other fields (email, phone) are valid.
+                Downstream joins on name will fail gracefully.
+
+   Missing address:
+     Action   : FILL with '[ADDRESS UNKNOWN]'.
+     Rationale: Record has valid contact data; address can be obtained
+                via customer outreach.
+
+   Missing income:
+     Action   : FILL with 0.0 (treated as unreported).
+     Rationale: Zero is the conservative floor; avoids NaN propagation
+                in aggregations while clearly flagging missing data.
+
+   Missing account_status:
+     Action   : FILL with 'unknown' — requires manual review.
+     Rationale: Cannot infer correct status from available data.
+     Caveat   : 'unknown' is outside the allowed set and will still
+                be flagged by the validator — intentional by design.
+
+================================================================================
+ACTIONS TAKEN
+================================================================================
+
+1. Column-Shift Repair  (1 transformation(s))
+--------------------------------------------------------------------------------
+   customer_id=2 | column=address,income,account_status,created_date
+   Before : "address='95000', income='active', account_status='2024-01-11', created_date=NaN (was missing)"
+   After  : "address=None, income='95000', account_status='active', created_date='2024-01-11'"
+   Reason : Row had one fewer field than expected. Numeric value '95000' in address column confirms address was omitted, shifting all subsequent values right.
+
+
+2. Date Normalisation  (4 transformation(s))
+--------------------------------------------------------------------------------
+   customer_id=4 | column=date_of_birth
+   Before : '1975/05/10'
+   After  : '1975-05-10'
+   Reason : Converted '1975/05/10' to ISO 8601 format.
+
+   customer_id=6 | column=date_of_birth
+   Before : 'invalid_date'
+   After  : None
+   Reason : Value 'invalid_date' is unparseable — set to None for manual review.
+
+   customer_id=5 | column=created_date
+   Before : '01/15/2024'
+   After  : '2024-01-15'
+   Reason : Converted '01/15/2024' to ISO 8601 format.
+
+   customer_id=10 | column=created_date
+   Before : 'invalid_date'
+   After  : None
+   Reason : Value 'invalid_date' is unparseable — set to None for manual review.
+
+
+3. Phone Normalisation  (3 transformation(s))
+--------------------------------------------------------------------------------
+   customer_id=3 | column=phone
+   Before : '(555) 234-5678'
+   After  : '555-234-5678'
+   Reason : Converted to canonical NNN-NNN-NNNN format.
+
+   customer_id=8 | column=phone
+   Before : '555.789.0123'
+   After  : '555-789-0123'
+   Reason : Converted to canonical NNN-NNN-NNNN format.
+
+   customer_id=9 | column=phone
+   Before : '5557890123'
+   After  : '555-789-0123'
+   Reason : Converted to canonical NNN-NNN-NNNN format.
+
+
+4. Name Title-Case Normalisation  (1 transformation(s))
+--------------------------------------------------------------------------------
+   customer_id=8 | column=last_name
+   Before : 'wilson'
+   After  : 'Wilson'
+   Reason : Applied Title Case for consistent name formatting.
+
+
+5. Email Lowercase Normalisation  (1 transformation(s))
+--------------------------------------------------------------------------------
+   customer_id=6 | column=email
+   Before : 'PATRICIA.DAVIS@GMAIL.COM'
+   After  : 'patricia.davis@gmail.com'
+   Reason : Lowercase normalisation for consistent email lookup.
+
+
+6. Missing-Value Fills  (6 transformation(s))
+--------------------------------------------------------------------------------
+   customer_id=3 | column=first_name
+   Before : 'NULL/EMPTY'
+   After  : '[UNKNOWN]'
+   Reason : Record retained; name filled as placeholder for downstream identity.
+
+   customer_id=5 | column=last_name
+   Before : 'NULL/EMPTY'
+   After  : '[UNKNOWN]'
+   Reason : Record retained; name filled as placeholder for downstream identity.
+
+   customer_id=2 | column=address
+   Before : 'NULL/EMPTY'
+   After  : '[ADDRESS UNKNOWN]'
+   Reason : Record retained; address can be corrected via customer outreach.
+
+   customer_id=9 | column=address
+   Before : 'NULL/EMPTY'
+   After  : '[ADDRESS UNKNOWN]'
+   Reason : Record retained; address can be corrected via customer outreach.
+
+   customer_id=3 | column=income
+   Before : 'NULL/EMPTY'
+   After  : '0.0'
+   Reason : Null income treated as 0 (unreported); conservative floor value.
+
+   customer_id=4 | column=account_status
+   Before : 'NULL/EMPTY'
+   After  : 'unknown'
+   Reason : Status unknown; filled with 'unknown' for manual classification.
+
+================================================================================
+SUMMARY
+================================================================================
+
+   Total transformations  : 16
+   Rows affected          : 8 / 10
+   Output shape           : 10 rows × 10 cols
+
+
+================================================================================
+END OF CLEANING LOG
+================================================================================

@@ -1,0 +1,142 @@
+PII DETECTION REPORT
+================================================================================
+Generated : 2026-05-19 16:10:09
+Dataset   : 10 records, 10 columns
+
+
+================================================================================
+RISK ASSESSMENT
+================================================================================
+
+   HIGH  — direct identifiers (uniquely identify an individual alone):
+     • first_name              9/10 records ( 90.0%)
+     • last_name               9/10 records ( 90.0%)
+     • email                  10/10 records (100.0%)
+     • phone                  10/10 records (100.0%)
+     • address                 8/10 records ( 80.0%)
+
+   MEDIUM — quasi-identifiers (identify when combined with other fields):
+     • customer_id            10/10 records (100.0%)
+     • date_of_birth           9/10 records ( 90.0%)
+
+   MEDIUM — sensitive attributes (confidential but not directly identifying):
+     • income                  8/10 records ( 80.0%)
+
+   NONE   — operational metadata:
+     • account_status          9/10 records ( 90.0%)
+     • created_date            8/10 records ( 80.0%)
+
+
+================================================================================
+DETECTED PII
+================================================================================
+
+   COLUMN                 DETECTED   COVERAGE  PRESENCE BAR
+   ---------------------- ---------- --------  ----------------------
+   customer_id            10/10      100.0%    [████████████████████]
+   first_name              9/10      90.0%     [██████████████████░░]
+   last_name               9/10      90.0%     [██████████████████░░]
+   email                  10/10      100.0%    [████████████████████]
+   phone                  10/10      100.0%    [████████████████████]
+   date_of_birth           9/10      90.0%     [██████████████████░░]
+   address                 8/10      80.0%     [████████████████░░░░]
+   income                  8/10      80.0%     [████████████████░░░░]
+
+   Rows with full name (first + last)  : 9/10 (90.0%)
+   Rows with email address             : 10/10 (100.0%)
+   Rows with phone number              : 10/10 (100.0%)
+   Rows with valid address             : 8/10 (80.0%)
+   Rows with date of birth             : 9/10 (90.0%)
+
+   Rows with FULL identity package
+   (name + email + phone + address + DOB) : 8/10
+
+================================================================================
+COLUMN CLASSIFICATION
+================================================================================
+
+   COLUMN                 PII CATEGORY           GDPR BASIS                 RISK     RECORDS
+   ---------------------- ---------------------- -------------------------- -------- --------
+   customer_id            QUASI_IDENTIFIER       Art. 4(1) — personal data  MEDIUM   10/10
+   first_name             DIRECT_IDENTIFIER      Art. 4(1) — personal data  HIGH     9/10
+   last_name              DIRECT_IDENTIFIER      Art. 4(1) — personal data  HIGH     9/10
+   email                  DIRECT_IDENTIFIER      Art. 4(1) — personal data  HIGH     10/10
+   phone                  DIRECT_IDENTIFIER      Art. 4(1) — personal data  HIGH     10/10
+   date_of_birth          QUASI_IDENTIFIER       Art. 4(1) — personal data  MEDIUM   9/10
+   address                DIRECT_IDENTIFIER      Art. 4(1) — personal data  HIGH     8/10
+   income                 SENSITIVE              Art. 9  — special category MEDIUM   8/10
+   account_status         NOT_PII                N/A                        NONE     9/10
+   created_date           NOT_PII                N/A                        NONE     8/10
+
+================================================================================
+EXPOSURE RISK ANALYSIS
+================================================================================
+
+   SCENARIO: This dataset is exfiltrated by a malicious actor.
+
+   ► 10/10 email addresses → targeted phishing, credential stuffing,
+     spam campaigns, account takeover via password-reset flows.
+
+   ► 10/10 phone numbers → vishing (voice phishing), SIM-swap fraud,
+     SMS-based MFA bypass, account takeover.
+
+   ► 8/10 postal addresses → physical mail fraud,
+     account-change requests to financial institutions.
+
+   ► 9/10 full names + 9/10 DOBs → KYC bypass at banks,
+     fraudulent loan / credit-card applications, tax-return fraud.
+
+   ► Income data for 8/10 records → attacker can prioritise
+     high-value targets and tailor social-engineering scripts.
+
+   COMBINED IDENTITY-THEFT EXPOSURE: 8/10 customers have
+   sufficient data for a complete identity-theft attack.
+
+   SEVERITY: CRITICAL — full PII combo enables financial fraud,
+   regulatory fines, and irreversible reputational damage.
+
+================================================================================
+REGULATORY OBLIGATIONS
+================================================================================
+
+   GDPR (EU 2016/679):
+     • Lawful basis required for each processing purpose (Art. 6)
+     • Data minimisation — only collect what is necessary (Art. 5(1)(c))
+     • Breach notification to supervisory authority within 72 h (Art. 33)
+     • Subject access requests must be fulfilled within 30 days (Art. 15)
+     • Right to erasure on request (Art. 17)
+     • Maximum fine: €20 M or 4% of global annual turnover
+
+   CCPA (California Consumer Privacy Act):
+     • Right to know what personal information is collected
+     • Right to delete personal information on request
+     • Right to opt-out of sale of personal information
+
+   Financial sector (PCI-DSS / SOX):
+     • Income is sensitive financial data — access must be logged
+     • Audit trail required for all PII access and modifications
+
+================================================================================
+MITIGATION RECOMMENDATIONS
+================================================================================
+
+   IMMEDIATE (before any data sharing or analytics hand-off):
+     1. Mask all direct identifiers: names, email, phone, address
+     2. Generalise quasi-identifiers: DOB → birth year; income → band
+     3. Encrypt at rest (AES-256) and in transit (TLS 1.3+)
+
+   SHORT-TERM (within 30 days):
+     4. Implement RBAC — analytics should receive masked dataset only
+     5. Apply k-anonymity (k≥5) before any aggregated exports
+     6. Audit all downstream consumers of this dataset
+     7. Add automated PII scanning to the ingestion pipeline
+
+   LONG-TERM (data governance programme):
+     8. Define and enforce data retention policies
+     9. Implement data lineage and access logging
+    10. Privacy Impact Assessment (PIA) before new data collection
+    11. Employee training on GDPR obligations and data handling
+
+================================================================================
+END OF PII DETECTION REPORT
+================================================================================
